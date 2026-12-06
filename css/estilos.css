@@ -127,3 +127,5 @@ button.editar { background-color: #e0a800; color: #222; }
 button.editar:hover { background-color: #c69500; }
 button.secundario { background-color: #6c757d; }
 button.secundario:hover { background-color: #545b62; }
+button.eliminar { background-color: #dc3545; }
+button.eliminar:hover { background-color: #b02a37; }

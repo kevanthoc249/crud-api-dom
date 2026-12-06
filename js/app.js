@@ -85,6 +85,12 @@ function crearTarjeta(usuario) {
   btnEditar.addEventListener("click", () => cargarEnFormulario(usuario.id));
   acciones.appendChild(btnEditar);
 
+  const btnEliminar = document.createElement("button");
+  btnEliminar.textContent = "Eliminar";
+  btnEliminar.className = "eliminar";
+  btnEliminar.addEventListener("click", () => eliminarUsuario(usuario.id));
+  acciones.appendChild(btnEliminar);
+
   tarjeta.appendChild(acciones);
 
   return tarjeta;
@@ -259,6 +265,32 @@ function cancelarEdicion() {
   tituloFormulario.textContent = "Nuevo usuario";
   btnGuardar.textContent = "Crear usuario";
   btnCancelar.classList.add("oculto");
+}
+
+// ================= DELETE =================
+async function eliminarUsuario(id) {
+  const usuario = usuarios.find(u => u.id === id);
+  const nombre = usuario ? usuario.name : `#${id}`;
+  if (!confirm(`¿Está seguro de eliminar a "${nombre}"?`)) return;
+
+  try {
+    const respuesta = await fetch(`${url}/${id}`, { method: "DELETE" });
+    if (!respuesta.ok) throw new Error("Error HTTP: " + respuesta.status);
+    console.log("Respuesta del DELETE:", respuesta.status);
+
+    usuarios = usuarios.filter(u => u.id !== id);
+    if (Number(campoId.value) === id) cancelarEdicion();
+
+    // Se quita la tarjeta del DOM sin recargar la página
+    const tarjeta = contenedor.querySelector(`article[data-id="${id}"]`);
+    if (tarjeta) tarjeta.remove();
+    totalUsuarios.textContent = `Total de usuarios: ${contenedor.querySelectorAll("article").length}`;
+
+    mostrarMensaje(`Usuario "${nombre}" eliminado correctamente (DELETE ${respuesta.status}).`);
+  } catch (error) {
+    console.error("Error al eliminar usuario:", error);
+    mostrarMensaje(`No fue posible eliminar el usuario "${nombre}".`, "error");
+  }
 }
 
 function limpiarResultados() {
