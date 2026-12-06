@@ -120,3 +120,10 @@ button:hover {
 .campos input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-weight: normal; }
 .acciones-form { display: flex; gap: 10px; margin-top: 15px; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
+/* ---------- Botones de las tarjetas ---------- */
+.acciones-tarjeta { display: flex; gap: 8px; margin-top: 15px; }
+.acciones-tarjeta button { padding: 6px 14px; font-size: 0.9rem; }
+button.editar { background-color: #e0a800; color: #222; }
+button.editar:hover { background-color: #c69500; }
+button.secundario { background-color: #6c757d; }
+button.secundario:hover { background-color: #545b62; }

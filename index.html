@@ -21,6 +21,7 @@
     <section class="panel">
       <h2 id="tituloFormulario">Nuevo usuario</h2>
       <form id="formUsuario" novalidate>
+        <input type="hidden" id="usuarioId">
         <div class="campos">
           <label>Nombre <input type="text" id="nombre" placeholder="Ej. Kevin Chalan"></label>
           <label>Usuario <input type="text" id="username" placeholder="Ej. kchalan"></label>
@@ -31,6 +32,7 @@
         </div>
         <div class="acciones-form">
           <button type="submit" id="btnGuardar">Crear usuario</button>
+          <button type="button" id="btnCancelar" class="secundario oculto">Cancelar edición</button>
         </div>
       </form>
     </section>

@@ -17,6 +17,8 @@ const campoEmail = document.querySelector("#email");
 const campoTelefono = document.querySelector("#telefono");
 const campoCiudad = document.querySelector("#ciudad");
 const campoSitio = document.querySelector("#sitio");
+const campoId = document.querySelector("#usuarioId");
+const btnCancelar = document.querySelector("#btnCancelar");
 
 // Copia local de los registros (la API no guarda los cambios)
 let usuarios = [];
@@ -28,6 +30,7 @@ btnCargar.addEventListener("click", cargarUsuarios);
 btnBuscar.addEventListener("click", buscarUsuarioPorId);
 btnLimpiar.addEventListener("click", limpiarResultados);
 formulario.addEventListener("submit", guardarUsuario);
+btnCancelar.addEventListener("click", cancelarEdicion);
 
 // ---------- Utilidades ----------
 let temporizadorMensaje;
@@ -71,6 +74,18 @@ function crearTarjeta(usuario) {
     enlace.textContent = "Visitar sitio";
     tarjeta.appendChild(enlace);
   }
+
+  // Botones de acción de la tarjeta
+  const acciones = document.createElement("div");
+  acciones.className = "acciones-tarjeta";
+
+  const btnEditar = document.createElement("button");
+  btnEditar.textContent = "Editar";
+  btnEditar.className = "editar";
+  btnEditar.addEventListener("click", () => cargarEnFormulario(usuario.id));
+  acciones.appendChild(btnEditar);
+
+  tarjeta.appendChild(acciones);
 
   return tarjeta;
 }
@@ -148,7 +163,12 @@ function guardarUsuario(evento) {
   evento.preventDefault();
   const datos = leerFormulario();
   if (!validarFormulario(datos)) return;
-  crearUsuario(datos);
+
+  if (campoId.value) {
+    actualizarUsuario(Number(campoId.value), datos);
+  } else {
+    crearUsuario(datos);
+  }
 }
 
 async function crearUsuario(datos) {
@@ -174,6 +194,71 @@ async function crearUsuario(datos) {
   } finally {
     btnGuardar.disabled = false;
   }
+}
+
+// ================= UPDATE (PUT) =================
+function cargarEnFormulario(id) {
+  const usuario = usuarios.find(u => u.id === id);
+  if (!usuario) {
+    mostrarMensaje("Cargue la lista completa para editar este usuario.", "error");
+    return;
+  }
+  campoId.value = usuario.id;
+  campoNombre.value = usuario.name || "";
+  campoUsername.value = usuario.username || "";
+  campoEmail.value = usuario.email || "";
+  campoTelefono.value = usuario.phone || "";
+  campoCiudad.value = usuario.address?.city || "";
+  campoSitio.value = usuario.website || "";
+
+  tituloFormulario.textContent = `Editando usuario #${usuario.id}`;
+  btnGuardar.textContent = "Guardar cambios";
+  btnCancelar.classList.remove("oculto");
+  formulario.scrollIntoView({ behavior: "smooth" });
+  campoNombre.focus();
+}
+
+async function actualizarUsuario(id, datos) {
+  const indice = usuarios.findIndex(u => u.id === id);
+  if (indice === -1) return;
+
+  btnGuardar.disabled = true;
+  try {
+    const respuesta = await fetch(`${url}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ id, ...datos })
+    });
+    if (!respuesta.ok) throw new Error("Error HTTP: " + respuesta.status);
+    const actualizado = await respuesta.json();
+    console.log("Respuesta del PUT:", actualizado);
+
+    usuarios[indice] = { ...usuarios[indice], ...actualizado, id };
+    renderizarUsuarios();
+    cancelarEdicion();
+    mostrarMensaje(`Usuario #${id} actualizado correctamente (PUT ${respuesta.status}).`);
+  } catch (error) {
+    console.error("Error al actualizar usuario:", error);
+    // Los usuarios creados con POST no existen en el servidor: el PUT responde 500
+    if (usuarios[indice].local) {
+      usuarios[indice] = { ...usuarios[indice], ...datos, id };
+      renderizarUsuarios();
+      cancelarEdicion();
+      mostrarMensaje(`El usuario #${id} solo existe en la página (la API no lo guardó); se actualizó localmente.`, "aviso");
+    } else {
+      mostrarMensaje(`No fue posible actualizar el usuario #${id}.`, "error");
+    }
+  } finally {
+    btnGuardar.disabled = false;
+  }
+}
+
+function cancelarEdicion() {
+  formulario.reset();
+  campoId.value = "";
+  tituloFormulario.textContent = "Nuevo usuario";
+  btnGuardar.textContent = "Crear usuario";
+  btnCancelar.classList.add("oculto");
 }
 
 function limpiarResultados() {
