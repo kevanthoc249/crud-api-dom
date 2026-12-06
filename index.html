@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
   <link rel="stylesheet" href="./css/estilos.css">
   <script src="./js/app.js" defer></script>
 </head>
+
 <body>
   <header>
     <h1>Directorio de usuarios</h1>
@@ -14,7 +16,24 @@
   </header>
 
   <main>
-        <div id="mensaje" class="mensaje oculto" role="alert"></div>
+    <div id="mensaje" class="mensaje oculto" role="alert"></div>
+    <!-- Formulario para crear y actualizar -->
+    <section class="panel">
+      <h2 id="tituloFormulario">Nuevo usuario</h2>
+      <form id="formUsuario" novalidate>
+        <div class="campos">
+          <label>Nombre <input type="text" id="nombre" placeholder="Ej. Kevin Chalan"></label>
+          <label>Usuario <input type="text" id="username" placeholder="Ej. kchalan"></label>
+          <label>Email <input type="email" id="email" placeholder="Ej. kevin@correo.com"></label>
+          <label>Teléfono <input type="text" id="telefono" placeholder="Ej. 0999999999"></label>
+          <label>Ciudad <input type="text" id="ciudad" placeholder="Ej. Sangolquí"></label>
+          <label>Sitio web <input type="text" id="sitio" placeholder="Ej. kevin.dev"></label>
+        </div>
+        <div class="acciones-form">
+          <button type="submit" id="btnGuardar">Crear usuario</button>
+        </div>
+      </form>
+    </section>
     <div class="controles">
       <button id="btnCargar">Cargar usuarios</button>
       <button id="btnLimpiar">Limpiar resultados</button>
@@ -29,4 +48,5 @@
     <section id="usuarios"></section>
   </main>
 </body>
+
 </html>

@@ -8,14 +8,26 @@ const inputId = document.querySelector("#idUsuario");
 const contenedor = document.querySelector("#usuarios");
 const totalUsuarios = document.querySelector("#totalUsuarios");
 const mensaje = document.querySelector("#mensaje");
+const formulario = document.querySelector("#formUsuario");
+const tituloFormulario = document.querySelector("#tituloFormulario");
+const btnGuardar = document.querySelector("#btnGuardar");
+const campoNombre = document.querySelector("#nombre");
+const campoUsername = document.querySelector("#username");
+const campoEmail = document.querySelector("#email");
+const campoTelefono = document.querySelector("#telefono");
+const campoCiudad = document.querySelector("#ciudad");
+const campoSitio = document.querySelector("#sitio");
 
 // Copia local de los registros (la API no guarda los cambios)
 let usuarios = [];
+// JSONPlaceholder siempre responde id 11 en un POST, se usa un contador local
+let siguienteId = 11;
 
 // ---------- Eventos ----------
 btnCargar.addEventListener("click", cargarUsuarios);
 btnBuscar.addEventListener("click", buscarUsuarioPorId);
 btnLimpiar.addEventListener("click", limpiarResultados);
+formulario.addEventListener("submit", guardarUsuario);
 
 // ---------- Utilidades ----------
 let temporizadorMensaje;
@@ -105,6 +117,62 @@ async function buscarUsuarioPorId() {
     contenedor.innerHTML = `<p>No se encontró ningún usuario con el ID ${id}.</p>`;
     totalUsuarios.textContent = "Total de usuarios: 0";
     mostrarMensaje(`No se encontró ningún usuario con el ID ${id}.`, "error");
+  }
+}
+
+// ================= CREATE (POST) =================
+function leerFormulario() {
+  return {
+    name: campoNombre.value.trim(),
+    username: campoUsername.value.trim(),
+    email: campoEmail.value.trim(),
+    phone: campoTelefono.value.trim(),
+    website: campoSitio.value.trim(),
+    address: { city: campoCiudad.value.trim() }
+  };
+}
+
+function validarFormulario(datos) {
+  if (!datos.name || !datos.username || !datos.email) {
+    mostrarMensaje("Complete los campos obligatorios: nombre, usuario y email.", "error");
+    return false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) {
+    mostrarMensaje("Ingrese un email con formato válido.", "error");
+    return false;
+  }
+  return true;
+}
+
+function guardarUsuario(evento) {
+  evento.preventDefault();
+  const datos = leerFormulario();
+  if (!validarFormulario(datos)) return;
+  crearUsuario(datos);
+}
+
+async function crearUsuario(datos) {
+  btnGuardar.disabled = true;
+  try {
+    const respuesta = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify(datos)
+    });
+    if (!respuesta.ok) throw new Error("Error HTTP: " + respuesta.status);
+    const creado = await respuesta.json();
+    console.log("Respuesta del POST:", creado);
+
+    const nuevo = { ...creado, id: siguienteId++, local: true };
+    usuarios.push(nuevo);
+    renderizarUsuarios();
+    formulario.reset();
+    mostrarMensaje(`Usuario "${nuevo.name}" creado correctamente (POST ${respuesta.status}).`);
+  } catch (error) {
+    console.error("Error al crear usuario:", error);
+    mostrarMensaje("No fue posible crear el usuario.", "error");
+  } finally {
+    btnGuardar.disabled = false;
   }
 }
 

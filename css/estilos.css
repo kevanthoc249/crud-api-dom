@@ -102,3 +102,21 @@ button:hover {
 .mensaje.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 .mensaje.aviso { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
 .oculto { display: none; }
+/* ---------- Formulario ---------- */
+.panel {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-bottom: 25px;
+}
+.panel h2 { margin-top: 0; font-size: 1.2rem; color: #0056b3; }
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.campos label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: bold; }
+.campos input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-weight: normal; }
+.acciones-form { display: flex; gap: 10px; margin-top: 15px; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
