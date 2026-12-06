@@ -39,3 +39,10 @@ Abrir index.html con la extensión Live Server de VS Code.
     docker run -d -p 8080:80 --name crud-api-dom crud-api-dom
 
 Abrir http://localhost:8080
+
+## Imagen en Docker Hub
+
+La imagen está publicada en https://hub.docker.com/r/kachalan/crud-api-dom
+
+    docker pull kachalan/crud-api-dom:latest
+    docker run -d -p 8080:80 kachalan/crud-api-dom:latest
